@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Search compatible blood donors with NARY LifeLink demo data.">
+  <title>Find a Donor — NARY LifeLink</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23D90429' d='M32 4S13 27 13 42a19 19 0 0038 0C51 27 32 4 32 4z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <main>
+    <section class="page-hero"><div class="container"><span class="eyebrow">Donor search</span><h1>Find compatible help nearby.</h1><p>Search by blood group and location. All profiles are fictional demo records.</p></div></section>
+    <section class="section-sm"><div class="container">
+      <form class="filter-bar glass" id="donorFilters">
+        <div class="filter-grid">
+          <div class="field"><label for="bloodGroup">Blood group</label><select id="bloodGroup"><option value="">All groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+          <div class="field"><label for="city">City / area</label><input id="city" placeholder="City or area"></div>
+          <div class="field"><label for="availability">Availability</label><select id="availability"><option>Any</option><option>Available now</option><option>This week</option><option>Unavailable</option></select></div>
+          <div class="field"><label for="gender">Gender</label><select id="gender"><option>Any</option><option>Male</option><option>Female</option></select></div>
+          <div class="range-wrap"><input id="distance" type="range" min="5" max="40" value="40"><output id="distanceOut">40 km</output></div>
+        </div>
+        <div class="results-toolbar" style="margin:4px 0 0">
+          <input id="liveSearch" class="field" style="height:46px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-bg);color:var(--color-text);padding:10px 14px" placeholder="Live search name, area or blood group">
+          <div class="action-row" style="margin:0"><label class="muted" for="sort" style="align-self:center">Sort</label><select id="sort" class="field" style="height:44px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-bg);color:var(--color-text);padding:8px"><option value="nearest">Nearest</option><option value="recent">Recently active</option><option value="donations">Most donations</option></select><button type="button" class="icon-btn glass" id="gridToggle" aria-label="Toggle list view">▦</button></div>
+        </div>
+      </form>
+      <div class="compat-result" id="compatibilityNotice" aria-live="polite"></div>
+      <div class="results-toolbar"><strong id="resultCount">0 matches</strong><span class="muted">Eligibility ≥90 days is shown as an indicator only</span></div>
+      <div class="results-grid" id="donorResults"></div>
+      <div class="pagination" id="pagination"></div>
+    </div></section>
+  </main>
+  <script src="js/data.js"></script><script src="js/app.js"></script><script src="js/animations.js"></script><script src="js/search.js"></script>
+  <script>
+  window.addEventListener("DOMContentLoaded",()=>{
+    LifeLinkAnimations.initReveal();LifeLink.initRippleAndMagnetic();
+    const params=LifeLinkSearch.params(),groupEl=document.getElementById("bloodGroup"),cityEl=document.getElementById("city");
+    if(params.get("group"))groupEl.value=params.get("group");
+    if(params.get("city"))cityEl.value=params.get("city");
+    let page=1,perPage=9,listView=false;
+
+    function render(){
+      const group=groupEl.value;
+      const filters={bloodGroup:group,city:cityEl.value,availability:document.getElementById("availability").value,gender:document.getElementById("gender").value,maxDistance:document.getElementById("distance").value,sort:document.getElementById("sort").value,query:document.getElementById("liveSearch").value};
+      let results=LifeLinkData.filterDonors(filters);
+      const notice=document.getElementById("compatibilityNotice");
+      if(group){
+        const compatible=LifeLinkData.getCompatibleGroups(group,"receive");
+        notice.innerHTML=`<strong>${group} compatibility:</strong> This search includes donor groups ${compatible.join(", ")} that can supply red blood cells. A hospital must confirm crossmatch and component suitability.`;
+      }else notice.textContent="Choose a blood group to see compatible donor groups.";
+      document.getElementById("resultCount").textContent=`${results.length} compatible match${results.length===1?"":"es"}`;
+      const pages=Math.max(1,Math.ceil(results.length/perPage));page=Math.min(page,pages);
+      const slice=results.slice((page-1)*perPage,page*perPage);
+      const grid=document.getElementById("donorResults");grid.className="results-grid"+(listView?" list-view":"");
+      grid.innerHTML=slice.length?slice.map(d=>{
+        const eligible=LifeLinkData.calculateEligibility(d);
+        return `<article class="card result-card ${listView?"list-layout":""}">
+          <div><div class="donor-top"><div class="donor-avatar">${d.name.split(" ").map(n=>n[0]).join("")}</div><div><h3>${LifeLink.escapeHTML(d.name)} ${d.verified?' <span class="verified">● Verified</span>':""}</h3><span class="muted">${d.city} • ${d.area}</span></div><span class="blood-badge" style="margin-left:auto">${d.bloodGroup}</span></div>
+          <p class="muted">${d.distance} km • Last donated ${d.lastDonated}</p><span class="status ${d.status==="This week"?"amber":d.status==="Unavailable"?"grey":""}"><i class="status-dot"></i>${d.status}</span><p class="muted" style="font-size:.78rem">${eligible.eligible?"Potentially eligible":"Eligibility review needed"}</p></div>
+          <div><div class="mask-phone" data-phone="${d.phone}" aria-label="Masked phone number">${d.phone.replace(/\d(?=\d{4})/g,"•")}</div><button class="btn btn-small btn-secondary reveal-contact" type="button">Reveal contact</button><div class="action-row"><a class="btn btn-small" href="tel:${d.phone.replace(/\s/g,"")}">Call</a><a class="btn btn-small btn-teal" href="https://wa.me/91${d.phone.replace(/[^0-9]/g,"")}" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn-small btn-secondary" href="request-blood.html?donor=${d.id}">Request</a></div></div></article>`;
+      }).join(""):`<div class="empty-state"><h3>No donors match these filters</h3><p class="muted">Try a wider distance or a nearby city.</p></div>`;
+      document.querySelectorAll(".reveal-contact").forEach(btn=>btn.addEventListener("click",()=>{
+        if(!confirm("Demo consent notice: Only reveal fictional contact details for this demonstration. Continue?"))return;
+        const phone=btn.previousElementSibling;phone.classList.remove("mask-phone");phone.textContent=phone.dataset.phone;
+        btn.remove();
+      }));
+      document.getElementById("pagination").innerHTML=Array.from({length:Math.min(pages,7)},(_,i)=>i+1).map(n=>`<button class="page-btn ${n===page?"active":""}" data-page="${n}">${n}</button>`).join("");
+      document.querySelectorAll(".page-btn").forEach(b=>b.addEventListener("click",()=>{page=Number(b.dataset.page);render();}));
+    }
+    document.getElementById("distance").addEventListener("input",e=>document.getElementById("distanceOut").textContent=e.target.value+" km");
+    document.querySelectorAll("#donorFilters input,#donorFilters select").forEach(el=>el.addEventListener(el.type==="text"?"input":"change",LifeLinkSearch.debounce(render,180)));
+    document.getElementById("gridToggle").addEventListener("click",()=>{listView=!listView;render();});
+    render();
+  });
+  </script>
+</body>
+</html>

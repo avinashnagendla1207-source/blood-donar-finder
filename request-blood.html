@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Submit a demo emergency blood request with NARY LifeLink.">
+  <title>Request Blood — NARY LifeLink</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23D90429' d='M32 4S13 27 13 42a19 19 0 0038 0C51 27 32 4 32 4z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <main>
+    <section class="page-hero"><div class="container"><span class="eyebrow">Emergency request</span><h1>A clear request can move help faster.</h1><p>Complete the four steps. This demo saves locally and does not contact real people or hospitals.</p></div></section>
+    <section class="section-sm"><div class="container" style="max-width:860px">
+      <div class="stepper" id="stepper">
+        <div class="stepper-item active"><span class="stepper-circle">1</span><span>Patient</span></div><span class="stepper-line"></span>
+        <div class="stepper-item"><span class="stepper-circle">2</span><span>Requirement</span></div><span class="stepper-line"></span>
+        <div class="stepper-item"><span class="stepper-circle">3</span><span>Hospital</span></div><span class="stepper-line"></span>
+        <div class="stepper-item"><span class="stepper-circle">4</span><span>Review</span></div>
+      </div>
+      <form class="card" id="requestForm" style="padding:24px" novalidate>
+        <div class="form-step active" data-step="1">
+          <h2 style="font-size:2rem;margin-bottom:18px">Patient details</h2>
+          <div class="form-grid">
+            <div class="field"><label for="patientName">Patient name</label><input id="patientName" name="patientName" required><span class="field-error"></span></div>
+            <div class="field"><label for="patientAge">Age</label><input id="patientAge" name="patientAge" type="number" min="0" max="120" required><span class="field-error"></span></div>
+            <div class="field span-2"><label for="attendantName">Attendant name</label><input id="attendantName" name="attendantName" required><span class="field-error"></span></div>
+          </div>
+        </div>
+        <div class="form-step" data-step="2">
+          <h2 style="font-size:2rem;margin-bottom:18px">Blood requirement</h2>
+          <div class="form-grid">
+            <div class="field"><label for="requestGroup">Blood group</label><select id="requestGroup" name="bloodGroup" required><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select><span class="field-error"></span></div>
+            <div class="field"><label for="units">Units</label><input id="units" name="units" type="number" min="1" max="10" value="1" required><span class="field-error"></span></div>
+            <div class="field"><label for="component">Component</label><select id="component" name="component" required><option>Whole blood</option><option>Platelets</option><option>Plasma</option><option>RBC</option></select><span class="field-error"></span></div>
+            <div class="field"><label for="urgency">Urgency</label><select id="urgency" name="urgency" required><option value="Critical">Critical &lt;2h</option><option value="Urgent">Urgent &lt;24h</option><option value="Planned">Planned</option></select><span class="field-error"></span></div>
+          </div>
+        </div>
+        <div class="form-step" data-step="3">
+          <h2 style="font-size:2rem;margin-bottom:18px">Hospital & location</h2>
+          <div class="form-grid">
+            <div class="field"><label for="hospital">Hospital name</label><input id="hospital" name="hospital" required><span class="field-error"></span></div>
+            <div class="field"><label for="requestCity">City</label><input id="requestCity" name="city" list="cityOptions" required><datalist id="cityOptions"></datalist><span class="field-error"></span></div>
+            <div class="field span-2"><label for="address">Area / address</label><textarea id="address" name="address" required></textarea><span class="field-error"></span></div>
+          </div>
+        </div>
+        <div class="form-step" data-step="4">
+          <h2 style="font-size:2rem;margin-bottom:18px">Contact & review</h2>
+          <div class="form-grid">
+            <div class="field"><label for="phone">Attendant phone</label><input id="phone" name="phone" inputmode="tel" required><span class="field-error"></span></div>
+            <div class="field"><label for="email">Email (optional)</label><input id="email" name="email" type="email"><span class="field-error"></span></div>
+            <div class="field span-2"><label for="notes">Additional details</label><textarea id="notes" name="notes"></textarea></div>
+          </div>
+          <div id="review" class="compat-result"></div>
+        </div>
+        <div class="form-actions"><button type="button" class="btn btn-secondary" id="prevStep" hidden>Back</button><button type="button" class="btn" id="nextStep">Continue</button><button type="submit" class="btn" id="submitRequest" hidden>Submit request</button></div>
+      </form>
+      <div id="resultScreen" class="card" style="padding:28px;margin-top:18px" hidden></div>
+      <section class="section-sm" id="urgentFeed"><h2 style="font-size:2rem">Urgent request feed</h2><div id="urgentList" class="three-grid"></div></section>
+    </div></section>
+  </main>
+  <script src="js/data.js"></script><script src="js/app.js"></script><script src="js/animations.js"></script><script src="js/forms.js"></script>
+  <script>
+  window.addEventListener("DOMContentLoaded",()=>{
+    LifeLink.initRippleAndMagnetic();
+    const form=document.getElementById("requestForm"),steps=[...document.querySelectorAll(".form-step")],items=[...document.querySelectorAll(".stepper-item")];
+    let step=1;
+    LifeLinkData.cities.forEach(c=>{
+      document.getElementById("cityOptions").append(new Option(c,c));
+    });
+    function showStep(n){
+      step=n;steps.forEach(s=>s.classList.toggle("active",Number(s.dataset.step)===n));
+      items.forEach((it,i)=>{it.classList.toggle("active",i===n-1);it.classList.toggle("done",i<n-1);});
+      document.getElementById("prevStep").hidden=n===1;document.getElementById("nextStep").hidden=n===4;document.getElementById("submitRequest").hidden=n!==4;
+      if(n===4)document.getElementById("review").innerHTML=`<strong>Review:</strong> ${LifeLink.escapeHTML(form.elements.patientName.value)} • ${form.elements.bloodGroup.value} • ${form.elements.units.value} unit(s) ${form.elements.component.value} • ${form.elements.urgency.value} • ${LifeLink.escapeHTML(form.elements.city.value)}, ${LifeLink.escapeHTML(form.elements.hospital.value)}`;
+    }
+    function validateStep(){
+      const active=steps[step-1];
+      if(!LifeLinkForms.required(active)){LifeLink.toast("Please complete the highlighted fields.","error");return false;}
+      if(step===1&&Number(form.patientAge.value)<0){LifeLink.toast("Enter a valid patient age.","error");return false;}
+      if(step===4){
+        if(!LifeLinkForms.phone(form.phone.value)){active.querySelector("#phone").closest(".field").classList.add("error");active.querySelector("#phone").nextElementSibling.textContent="Enter a 10-digit demo phone number.";return false;}
+        if(!LifeLinkForms.email(form.email.value)){LifeLink.toast("Enter a valid email address.","error");return false;}
+      }
+      return true;
+    }
+    document.getElementById("nextStep").addEventListener("click",()=>{if(validateStep())showStep(step+1);});
+    document.getElementById("prevStep").addEventListener("click",()=>showStep(step-1));
+    form.addEventListener("submit",e=>{
+      e.preventDefault();if(!validateStep())return;
+      const request={id:"REQ-"+Date.now().toString().slice(-7),patient:form.elements.patientName.value,bloodGroup:form.elements.bloodGroup.value,units:Number(form.elements.units.value),component:form.elements.component.value,urgency:form.elements.urgency.value,hospital:form.elements.hospital.value,city:form.elements.city.value,address:form.elements.address.value,phone:form.elements.phone.value,email:form.elements.email.value,status:"Finding donors",created:new Date().toISOString()};
+      LifeLinkForms.save("lifelink_requests",request);
+      const matches=LifeLinkData.matchDonorsForRequest(request),banks=LifeLinkData.banks.filter(b=>b.city.toLowerCase()===request.city.toLowerCase()&&b.stock[request.bloodGroup]!=="Out of stock").slice(0,4);
+      const screen=document.getElementById("resultScreen");screen.hidden=false;
+      screen.innerHTML=`<div class="success-check"><svg viewBox="0 0 48 48"><path d="M12 25l8 8 16-18"/></svg></div><h2 style="text-align:center">Request submitted</h2><p style="text-align:center" class="muted">Request ID <strong>${request.id}</strong></p>${request.urgency==="Critical"?'<div style="text-align:center;margin:14px"><span class="critical-badge">CRITICAL • pinned to urgent feed</span></div>':''}
+        <div class="three-grid" style="margin-top:20px"><article class="card dashboard-card"><h3>Matched donors</h3><p>${matches.length} compatible demo matches</p><button class="btn btn-small" id="alertDonors" type="button">Alert all matching donors</button></article><article class="card dashboard-card"><h3>Blood banks with stock</h3><p>${banks.length||"No city-specific"} banks found</p>${banks.map(b=>`<small class="status"><i class="status-dot"></i>${b.name}</small>`).join("<br>")}</article><article class="card dashboard-card"><h3>Share update</h3><textarea id="shareText" style="width:100%;height:95px;border-radius:10px;border:1px solid var(--color-border);padding:8px">${request.urgency} blood needed: ${request.bloodGroup}, ${request.units} unit(s), ${request.component}, ${request.hospital}, ${request.city}. Demo request ${request.id}. Please verify with hospital.</textarea><button class="btn btn-small btn-teal" id="copyShare" type="button">Copy message</button></article></div>`;
+      document.getElementById("alertDonors").addEventListener("click",()=>LifeLink.toast(`Demo alert sent to ${matches.length} matching donors.`,"success"));
+      document.getElementById("copyShare").addEventListener("click",async()=>{
+        const text=document.getElementById("shareText").value;
+        try{await navigator.clipboard.writeText(text);LifeLink.toast("WhatsApp message copied.","success");}catch(e){LifeLink.toast("Copy unavailable; select the message text.","error");}
+      });
+      screen.scrollIntoView({behavior:"smooth",block:"start"});
+      renderUrgent();
+    });
+    function renderUrgent(){
+      const urgent=[...LifeLinkData.requests.filter(r=>r.urgency==="Critical"),...JSON.parse(localStorage.getItem("lifelink_requests")||"[]").filter(r=>r.urgency==="Critical").map(r=>({...r,patient:r.patientName||r.patient,created:"Just now"}))];
+      document.getElementById("urgentList").innerHTML=urgent.slice(0,6).map(r=>`<article class="card dashboard-card"><span class="critical-badge">CRITICAL</span><h3 style="margin-top:12px">${r.bloodGroup} • ${r.units||"—"} unit(s)</h3><p class="muted">${r.city||r.hospital} • ${r.created||"New"}</p></article>`).join("");
+    }
+    renderUrgent();
+  });
+  </script>
+</body>
+</html>

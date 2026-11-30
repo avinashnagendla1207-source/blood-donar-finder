@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Check demo donor eligibility and create a NARY LifeLink donor profile.">
+  <title>Become a Donor — NARY LifeLink</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23D90429' d='M32 4S13 27 13 42a19 19 0 0038 0C51 27 32 4 32 4z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <main>
+    <section class="page-hero"><div class="container"><span class="eyebrow">Donor registration</span><h1>Turn readiness into relief.</h1><p>Check basic criteria, register a fictional profile and generate a printable donor card.</p></div></section>
+    <section class="section-sm"><div class="container dashboard-grid">
+      <form class="card" id="donorForm" style="padding:24px" novalidate>
+        <h2 style="font-size:2rem;margin-bottom:18px">Your details</h2>
+        <div class="form-grid">
+          <div class="field"><label for="donorName">Full name</label><input id="donorName" name="name" required><span class="field-error"></span></div>
+          <div class="field"><label for="donorAge">Age</label><input id="donorAge" name="age" type="number" min="18" max="65" required><span class="field-error"></span></div>
+          <div class="field"><label for="weight">Weight (kg)</label><input id="weight" name="weight" type="number" min="50" required><span class="field-error"></span></div>
+          <div class="field"><label for="donorGroup">Blood group</label><select id="donorGroup" name="bloodGroup" required><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select><span class="field-error"></span></div>
+          <div class="field"><label for="donorCity">City</label><input id="donorCity" name="city" list="donorCities" required><datalist id="donorCities"></datalist><span class="field-error"></span></div>
+          <div class="field"><label for="donorPhone">Phone</label><input id="donorPhone" name="phone" inputmode="tel" required><span class="field-error"></span></div>
+          <div class="field"><label for="availability">Availability</label><select id="availability" name="availability"><option>Available now</option><option>This week</option><option>Unavailable</option></select></div>
+          <div class="field"><label for="lastDonation">Last donation</label><input id="lastDonation" name="lastDonationDate" type="date"><span class="field-error"></span></div>
+        </div>
+        <h3 style="margin-top:20px">Quick health check</h3>
+        <div class="form-grid" style="margin-top:10px">
+          <label class="range-wrap"><input type="checkbox" name="healthy" style="width:auto" checked> Feeling well today</label>
+          <label class="range-wrap"><input type="checkbox" name="infection" style="width:auto"> No recent infection</label>
+          <label class="range-wrap"><input type="checkbox" name="medication" style="width:auto"> No disqualifying medication</label>
+        </div>
+        <button class="btn btn-block" style="margin-top:18px" type="submit">Register & create card</button>
+      </form>
+      <aside>
+        <div class="eligibility-card" id="eligibilityCard"><h3>Eligibility preview</h3><p id="eligibilityVerdict" class="muted">Complete the form to check common demo criteria.</p><ul class="eligibility-reasons" id="eligibilityReasons"></ul></div>
+        <div id="donorCard"></div>
+      </aside>
+    </div></section>
+  </main>
+  <script src="js/data.js"></script><script src="js/app.js"></script><script src="js/animations.js"></script><script src="js/forms.js"></script>
+  <script>
+  window.addEventListener("DOMContentLoaded",()=>{
+    LifeLink.initRippleAndMagnetic();
+    const form=document.getElementById("donorForm"),card=document.getElementById("eligibilityCard"),verdict=document.getElementById("eligibilityVerdict"),reasons=document.getElementById("eligibilityReasons");
+    LifeLinkData.cities.forEach(c=>{
+      document.getElementById("donorCities").append(new Option(c,c));
+    });
+    function check(){
+      const data={name:form.elements.name.value,age:Number(form.elements.age.value),weight:Number(form.elements.weight.value),bloodGroup:form.elements.bloodGroup.value,city:form.elements.city.value,phone:form.elements.phone.value,lastDonationDate:form.elements.lastDonationDate.value,healthChecklist:{healthy:form.elements.healthy.checked,infection:form.elements.infection.checked,medication:form.elements.medication.checked}};
+      if(!data.age&&!data.weight&&!data.bloodGroup)return;
+      const result=LifeLinkData.calculateEligibility(data);
+      card.className="eligibility-card "+(result.eligible?"eligible":"ineligible");
+      verdict.textContent=result.eligible?"Potentially eligible in the demo":"Needs review before donating";
+      reasons.innerHTML=result.reasons.map(r=>`<li>${r}</li>`).join("");
+    }
+    form.addEventListener("input",check);form.addEventListener("change",check);
+    form.addEventListener("submit",e=>{
+      e.preventEvent?.();
+      e.preventDefault();
+      if(!LifeLinkForms.required(form)){LifeLink.toast("Please complete the required fields.","error");return;}
+      if(!LifeLinkForms.phone(form.elements.phone.value)){LifeLink.toast("Enter a 10-digit demo phone number.","error");return;}
+      const data={id:"DL-NEW-"+Date.now().toString().slice(-5),name:form.elements.name.value,age:Number(form.elements.age.value),weight:Number(form.elements.weight.value),bloodGroup:form.elements.bloodGroup.value,city:form.elements.city.value,area:"Community donor",phone:form.elements.phone.value,status:form.elements.availability.value,lastDonated:form.elements.lastDonationDate.value||new Date().toISOString().slice(0,10),verified:false,donations:0,distance:"0.0"};
+      localStorage.setItem("lifelink_new_donor",JSON.stringify(data));
+      const result=LifeLinkData.calculateEligibility({...data,lastDonationDate:data.lastDonated,healthChecklist:{healthy:form.elements.healthy.checked,infection:form.elements.infection.checked,medication:form.elements.medication.checked}});
+      card.className="eligibility-card "+(result.eligible?"eligible":"ineligible");verdict.textContent=result.eligible?"Potentially eligible":"Needs review";reasons.innerHTML=result.reasons.map(r=>`<li>${r}</li>`).join("");
+      const cardEl=document.getElementById("donorCard");
+      cardEl.innerHTML=`<div class="donor-card-print"><div style="display:flex;justify-content:space-between;position:relative;z-index:2"><div><small>NARY LIFELINK COMMUNITY</small><h3 style="margin-top:8px">${LifeLink.escapeHTML(data.name)}</h3><p>${data.bloodGroup} • ${LifeLink.escapeHTML(data.city)}</p><p style="font-size:.78rem">ID ${data.id}</p></div><div class="qr-grid">${Array.from({length:25},(_,i)=>`<i style="opacity:${(i*7%10)>4?.9:.18}"></i>`).join("")}</div></div></div><button class="btn btn-block btn-secondary" id="printCard" style="margin-top:12px" type="button">Print / save donor card</button>`;
+      document.getElementById("printCard").addEventListener("click",()=>window.print());
+      LifeLink.toast("Donor profile saved locally.","success");
+      cardEl.scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  });
+  </script>
+</body>
+</html>

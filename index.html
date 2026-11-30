@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="NARY LifeLink helps people find compatible blood donors, nearby blood banks and urgent blood support.">
+  <meta property="og:title" content="NARY LifeLink - Emergency Blood Support">
+  <meta property="og:description" content="Find compatible donors and blood banks in minutes.">
+  <meta property="og:type" content="website">
+  <title>NARY LifeLink — Every Drop Counts</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23D90429' d='M32 4S13 27 13 42a19 19 0 0038 0C51 27 32 4 32 4z'/%3E%3Cpath fill='white' d='M27 44h10v-4H27zM30 35h4v14h-4z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <canvas id="particleCanvas" aria-hidden="true"></canvas>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Emergency blood network</span>
+          <h1 data-reveal-headline>Every drop counts. Find a donor in seconds.</h1>
+          <p class="hero-subtitle">Connect with compatible blood donors, trusted blood banks and urgent-request support—clearly, calmly and quickly.</p>
+          <div class="hero-actions">
+            <a class="btn" href="find-donor.html">I Need Blood
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M5 12h14M14 7l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn-secondary" href="become-donor.html">I Want to Donate</a>
+          </div>
+          <div class="hero-trust">
+            <div class="avatar-stack" aria-hidden="true"><span>AR</span><span>SK</span><span>VM</span><span>+</span></div>
+            <span>Trusted by communities across 12 Indian cities</span>
+          </div>
+        </div>
+        <div class="hero-visual" data-parallax>
+          <div class="blood-drop-3d" aria-label="Animated blood drop"></div>
+          <svg class="ecg" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 66h95l18-2 10-28 12 68 15-38h38l12-2 18-20 14 54 18-32h260"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <div class="emergency-banner">
+      <div class="container emergency-inner"><span class="emergency-pulse"></span><span>Life-threatening emergency?</span><a href="tel:108">Call 108 Ambulance</a><span>•</span><a href="tel:112">Call 112</a></div>
+    </div>
+
+    <section class="quick-search">
+      <div class="container">
+        <form class="search-panel glass" id="quickSearch">
+          <div class="field"><label for="quickGroup">Blood group</label><select id="quickGroup" name="group"><option value="">All groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+          <div class="field"><label for="quickCity">City</label><input id="quickCity" name="city" placeholder="e.g. Hyderabad" autocomplete="address-level2"></div>
+          <div class="field"><label for="quickUrgency">Urgency</label><select id="quickUrgency" name="urgency"><option>Critical &lt;2h</option><option>Urgent &lt;24h</option><option>Planned</option></select></div>
+          <button class="btn" type="submit">Search donors</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading center reveal"><span class="eyebrow">How it works</span><h2>From emergency to action in four clear steps</h2></div>
+        <div class="steps-grid stagger">
+          <article class="card step-card"><span class="step-number">1</span><h3>Share the need</h3><p>Choose blood group, location and urgency.</p></article>
+          <article class="card step-card"><span class="step-number">2</span><h3>See matches</h3><p>Review compatible donors and nearby blood banks.</p></article>
+          <article class="card step-card"><span class="step-number">3</span><h3>Make contact</h3><p>Call, share a WhatsApp message or alert donors.</p></article>
+          <article class="card step-card"><span class="step-number">4</span><h3>Confirm safely</h3><p>Verify with the licensed hospital or blood bank.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-sm">
+      <div class="container stats-grid stagger">
+        <article class="card stat-card reveal"><span class="stat-number" data-count="12480" data-suffix="+">0</span><span class="stat-label">Donors registered</span></article>
+        <article class="card stat-card reveal"><span class="stat-number" data-count="3250" data-suffix="+">0</span><span class="stat-label">Lives supported</span></article>
+        <article class="card stat-card reveal"><span class="stat-number" data-count="25" data-suffix="">0</span><span class="stat-label">Blood banks</span></article>
+        <article class="card stat-card reveal"><span class="stat-number" data-count="12" data-suffix="">0</span><span class="stat-label">Cities connected</span></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading reveal"><span class="eyebrow">Available now</span><h2>Featured donors ready to respond</h2></div>
+        <div class="carousel-wrap"><div class="carousel-track" id="featuredDonors"></div></div>
+        <div class="carousel-controls"><button class="icon-btn glass" id="carouselPrev" aria-label="Previous donors">←</button><button class="icon-btn glass" id="carouselNext" aria-label="Next donors">→</button></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading center reveal"><span class="eyebrow">Blood compatibility</span><h2>Explore who can donate to whom</h2></div>
+        <div class="blood-tiles" id="compatibilityTiles" aria-label="Blood group selector"></div>
+        <div class="compat-result" id="compatibilityResult" aria-live="polite">Select a blood group to see donation and receiving matches.</div>
+      </div>
+    </section>
+
+    <section class="section bank-section">
+      <div class="container">
+        <div class="section-heading reveal"><span class="eyebrow">Blood banks</span><h2>Nearby stock, clearly displayed</h2></div>
+        <div class="bank-preview-grid" id="bankPreview"></div>
+        <div style="margin-top:20px"><a class="btn btn-secondary" href="blood-banks.html">Explore all blood banks</a></div>
+      </div>
+    </section>
+
+    <section class="section stories-section">
+      <div class="container">
+        <div class="section-heading center reveal"><span class="eyebrow">Community stories</span><h2>Care travels in circles</h2></div>
+        <div class="story-grid" id="stories"></div>
+      </div>
+    </section>
+
+    <section class="marquee" aria-label="Partner hospitals"><div class="marquee-track">
+      <span class="partner">Apollo Hospitals</span><span class="partner">KIMS</span><span class="partner">Manipal Hospitals</span><span class="partner">Red Cross</span><span class="partner">Fortis</span><span class="partner">Andhra Medical College</span>
+      <span class="partner">Apollo Hospitals</span><span class="partner">KIMS</span><span class="partner">Manipal Hospitals</span><span class="partner">Red Cross</span><span class="partner">Fortis</span><span class="partner">Andhra Medical College</span>
+    </div></section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading reveal"><span class="eyebrow">Myths vs facts</span><h2>Clear information saves time</h2></div>
+        <div class="myth-fact"><article class="myth"><strong>MYTH</strong><p>Only family members can donate blood.</p></article><article class="fact"><strong>FACT</strong><p>Eligible voluntary donors from the community may donate if accepted after screening and crossmatch.</p></article></div>
+        <div class="myth-fact" style="margin-top:14px"><article class="myth"><strong>MYTH</strong><p>Donating makes you permanently weak.</p></article><article class="fact"><strong>FACT</strong><p>For eligible people, normal recovery is supported by rest and fluids; health staff give component-specific guidance.</p></article></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading reveal"><span class="eyebrow">Frequently asked</span><h2>Questions, answered plainly</h2></div>
+        <div id="faqList"></div>
+      </div>
+    </section>
+
+    <section class="section-sm">
+      <div class="container">
+        <div class="final-cta reveal"><h2>One request can bring the right people together.</h2><p>Start with the need, then verify every match with the hospital or licensed blood bank.</p><div class="hero-actions" style="justify-content:center"><a class="btn btn-secondary" href="request-blood.html">Create emergency request</a><a class="btn" href="become-donor.html">Register as donor</a></div></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/animations.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      LifeLinkAnimations.initHeadline();
+      LifeLinkAnimations.initCounters();
+      LifeLinkAnimations.initTilt();
+      LifeLinkAnimations.initParticles();
+      LifeLinkAnimations.initCursor();
+      LifeLinkAnimations.initParallax();
+      LifeLink.initRippleAndMagnetic();
+      LifeLink.initAccordions();
+
+      document.getElementById("quickSearch").addEventListener("submit", event => {
+        event.preventDefault();
+        const bloodGroup = event.currentTarget.group.value;
+        const city = event.currentTarget.city.value;
+
+        location.href = "find-donor.html" + (
+          bloodGroup || city
+            ? "?" + new URLSearchParams({ group: bloodGroup, city }).toString()
+            : ""
+        );
+      });
+
+      const availableDonors = LifeLinkData.donors
+        .filter(donor => donor.status === "Available now")
+        .slice(0, 10);
+      const donorTrack = document.getElementById("featuredDonors");
+      donorTrack.innerHTML = availableDonors.map(donor => `<article class="card donor-card"><div class="donor-top"><div class="donor-avatar">${donor.name.split(" ").map(initial => initial[0]).join("")}</div><div><h3>${LifeLink.escapeHTML(donor.name)}</h3><span class="verified">${donor.verified ? "● Verified" : ""}</span></div><span class="blood-badge" style="margin-left:auto">${donor.bloodGroup}</span></div><span class="status"><i class="status-dot"></i>${donor.status}</span><p class="muted">${donor.city} • ${donor.distance} km</p><a class="btn btn-small btn-block" href="find-donor.html">View donor</a></article>`).join("");
+
+      let carouselIndex = 0;
+      function moveCarousel(direction) {
+        carouselIndex = Math.max(
+          0,
+          Math.min(availableDonors.length - 3, carouselIndex + direction)
+        );
+        donorTrack.style.transform = `translateX(-${carouselIndex * 276}px)`;
+      }
+
+      document.getElementById("carouselPrev").addEventListener("click", () => moveCarousel(-1));
+      document.getElementById("carouselNext").addEventListener("click", () => moveCarousel(1));
+
+      const compatibilityTiles = document.getElementById("compatibilityTiles");
+      const compatibilityResult = document.getElementById("compatibilityResult");
+      LifeLinkData.groups.forEach(bloodGroup => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "blood-drop-tile";
+        button.innerHTML = `<span>${bloodGroup}</span>`;
+        button.setAttribute("aria-label", "Show compatibility for " + bloodGroup);
+
+        button.addEventListener("click", () => {
+          compatibilityTiles.querySelectorAll("button").forEach(tile => {
+            tile.classList.remove("active");
+          });
+          button.classList.add("active");
+
+          const rule = LifeLinkData.compatibility[bloodGroup];
+          compatibilityResult.innerHTML = `<strong>${bloodGroup} can donate to:</strong> ${rule.donate.join(", ")} &nbsp; <strong>Can receive from:</strong> ${rule.receive.join(", ")}. <span class="muted">Final eligibility requires clinical crossmatch.</span>`;
+        });
+        compatibilityTiles.append(button);
+      });
+
+      document.getElementById("bankPreview").innerHTML = LifeLinkData.banks
+        .slice(0, 3)
+        .map(bank => `<article class="card bank-card reveal"><span class="eyebrow">${bank.city}</span><h3 style="margin-top:12px">${bank.name}</h3><p class="muted">${bank.address}</p><div class="bank-meta"><span class="open-badge">${bank.open ? "Open now" : "Closed"}</span><span>${bank.hours24 ? "24×7" : "Scheduled hours"}</span></div></article>`)
+        .join("");
+
+      document.getElementById("stories").innerHTML = LifeLinkData.testimonials
+        .slice(0, 3)
+        .map(testimonial => `<article class="card testimonial-card reveal"><div class="quote-mark">“</div><p>${testimonial.text}</p><div class="person"><span class="donor-avatar">${testimonial.name.split(" ").map(initial => initial[0]).join("")}</span><span>${testimonial.name}<small class="muted" style="display:block;font-weight:500">${testimonial.role}</small></span></div></article>`)
+        .join("");
+
+      document.getElementById("faqList").innerHTML = LifeLinkData.faqs
+        .slice(0, 6)
+        .map((faq, index) => `<article class="accordion-item"><button class="accordion-button" aria-expanded="false" aria-controls="faq-${index}">${faq[0]}</button><div class="accordion-content" id="faq-${index}" role="region"><div class="accordion-content-inner">${faq[1]}</div></div></article>`)
+        .join("");
+
+      LifeLinkAnimations.initReveal();
+    });
+  </script>
+</body>
+</html>

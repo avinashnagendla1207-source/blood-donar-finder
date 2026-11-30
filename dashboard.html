@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Demo NARY LifeLink donor dashboard.">
+  <title>Dashboard — NARY LifeLink</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23D90429' d='M32 4S13 27 13 42a19 19 0 0038 0C51 27 32 4 32 4z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <main>
+    <section class="page-hero"><div class="container"><span class="eyebrow">My NARY LifeLink</span><h1>Donation readiness, in one place.</h1><p>Your local demo dashboard. Login details are not sent anywhere.</p></div></section>
+    <section class="section-sm"><div class="container">
+      <div id="loginView" class="card" style="max-width:520px;margin:auto;padding:24px">
+        <h2 style="font-size:2rem;margin-bottom:16px">Demo login</h2>
+        <form id="loginForm">
+          <div class="field"><label for="loginName">Name</label><input id="loginName" required><span class="field-error"></span></div>
+          <div class="field" style="margin-top:10px"><label for="loginPhone">10-digit phone</label><input id="loginPhone" inputmode="tel" required><span class="field-error"></span></div>
+          <button class="btn btn-block" style="margin-top:14px" type="submit">Open dashboard</button>
+        </form>
+      </div>
+      <div id="dashboardView" hidden>
+        <div class="dashboard-grid">
+          <div>
+            <article class="card dashboard-card">
+              <div style="display:flex;justify-content:space-between;gap:14px;align-items:center"><div><span class="eyebrow">Donor profile</span><h2 id="profileName" style="font-size:2rem;margin-top:8px">Demo Donor</h2><p class="muted" id="profileMeta"></p></div><button class="switch" id="availableSwitch" aria-label="Toggle availability" role="switch" aria-checked="true"><span></span></button></div>
+            </article>
+            <article class="card dashboard-card" style="margin-top:18px"><h3>Donation activity</h3><div class="chart-wrap" id="donationChart"></div></article>
+            <article class="card dashboard-card" style="margin-top:18px"><h3>Donation history</h3><div class="timeline">
+              <div class="timeline-item"><strong>Whole blood donation</strong><p class="muted">Rajahmundry Community Camp • 14 months ago</p></div>
+              <div class="timeline-item"><strong>Platelet donation</strong><p class="muted">Hyderabad Life Centre • 19 months ago</p></div>
+              <div class="timeline-item"><strong>First donation</strong><p class="muted">Registered at a community camp • 28 months ago</p></div>
+            </div></article>
+          </div>
+          <aside>
+            <article class="card dashboard-card"><h3>Next eligibility</h3><div id="countdown" style="font-family:'Outfit';font-size:2.4rem;font-weight:800;color:var(--color-primary)">84 days</div><p class="muted">Based on a demo 90-day interval</p></article>
+            <article class="card dashboard-card" style="margin-top:18px"><h3>Achievements</h3><div class="badge-grid"><div class="achievement"><span class="achievement-icon">💧</span>First Drop</div><div class="achievement"><span class="achievement-icon">♥</span>Life Saver</div><div class="achievement"><span class="achievement-icon">★</span>3× Donor</div></div></article>
+            <article class="card dashboard-card" style="margin-top:18px"><h3>Notifications</h3><p class="muted">• Profile verified in demo data</p><p class="muted">• Reminder: review health before donating</p></article>
+          </aside>
+        </div>
+        <article class="card dashboard-card" style="margin-top:18px"><h3>My blood requests</h3><div id="myRequests"></div></article>
+      </div>
+    </div></section>
+  </main>
+  <script src="js/data.js"></script><script src="js/app.js"></script><script src="js/animations.js"></script><script src="js/forms.js"></script>
+  <script>
+  window.addEventListener("DOMContentLoaded",()=>{
+    LifeLink.initRippleAndMagnetic();
+    const login=document.getElementById("loginForm"),loginView=document.getElementById("loginView"),dashboard=document.getElementById("dashboardView");
+    login.addEventListener("submit",e=>{
+      e.preventDefault();
+      if(!LifeLinkForms.required(login))return;
+      if(!LifeLinkForms.phone(login.elements.loginPhone.value)){LifeLink.toast("Enter a 10-digit demo phone number.","error");return;}
+      const profile={name:login.elements.loginName.value,phone:login.elements.loginPhone.value};
+      localStorage.setItem("lifelink_user",JSON.stringify(profile));show(profile);
+    });
+    const saved=JSON.parse(localStorage.getItem("lifelink_user")||"null");
+    if(saved)show(saved);
+    function show(profile){
+      loginView.hidden=true;dashboard.hidden=false;
+      document.getElementById("profileName").textContent=profile.name;
+      document.getElementById("profileMeta").textContent=`O+ • ${profile.phone.replace(/(\d{5})(\d{5})/,"$1 •••••")} • Hyderabad`;
+      const savedSwitch=localStorage.getItem("lifelink_available")==="off";const sw=document.getElementById("availableSwitch");sw.classList.toggle("on",!savedSwitch);sw.setAttribute("aria-checked",String(!savedSwitch));
+      sw.addEventListener("click",()=>{const on=sw.classList.toggle("on");sw.setAttribute("aria-checked",String(on));localStorage.setItem("lifelink_available",on?"on":"off");LifeLink.toast(on?"Availability updated: visible":"Availability updated: hidden","success");});
+      renderChart();renderRequests();
+    }
+    function renderChart(){
+      document.getElementById("donationChart").innerHTML=`<svg viewBox="0 0 500 210" role="img" aria-label="Annual donation activity chart"><defs><linearGradient id="chartArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d90429" stop-opacity=".28"/><stop offset="1" stop-color="#d90429" stop-opacity="0"/></linearGradient></defs><g opacity=".35"><path d="M30 40H480M30 90H480M30 140H480M30 190H480" stroke="currentColor"/></g><path class="chart-area" d="M30 160L105 140L180 150L255 95L330 115L405 55L480 70L480 190L30 190Z"/><path class="chart-line" d="M30 160L105 140L180 150L255 95L330 115L405 55L480 70"/><g fill="#d90429"><circle cx="30" cy="160" r="4"/><circle cx="105" cy="140" r="4"/><circle cx="180" cy="150" r="4"/><circle cx="255" cy="95" r="4"/><circle cx="330" cy="115" r="4"/><circle cx="405" cy="55" r="4"/><circle cx="480" cy="70" r="4"/></g><g class="chart-label"><text x="25" y="205">JAN</text><text x="100" y="205">MAR</text><text x="175" y="205">MAY</text><text x="250" y="205">JUL</text><text x="325" y="205">SEP</text><text x="400" y="205">NOV</text></g></svg>`;
+    }
+    function renderRequests(){
+      const requests=JSON.parse(localStorage.getItem("lifelink_requests")||"[]");
+      document.getElementById("myRequests").innerHTML=requests.length?requests.map(r=>`<article class="card" style="padding:14px;margin-top:10px"><strong>${r.id}</strong><span class="status"><i class="status-dot"></i>${r.status||"Finding donors"}</span><p class="muted">${r.bloodGroup} • ${r.units} unit(s) • ${r.city}</p></article>`).join(""):'<p class="muted">No local requests yet. <a href="request-blood.html" style="color:var(--color-primary)">Create one</a>.</p>';
+    }
+  });
+  </script>
+</body>
+</html>

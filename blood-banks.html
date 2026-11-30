@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore NARY LifeLink demo blood-bank stock across Indian cities.">
+  <title>Blood Banks — NARY LifeLink</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23D90429' d='M32 4S13 27 13 42a19 19 0 0038 0C51 27 32 4 32 4z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <main>
+    <section class="page-hero"><div class="container"><span class="eyebrow">Blood bank network</span><h1>Know where to ask next.</h1><p>Compare demo stock levels and opening status across 25 fictional blood centres.</p></div></section>
+    <section class="section-sm"><div class="container">
+      <div class="filter-bar glass"><div class="filter-grid">
+        <div class="field"><label for="bankCity">City</label><select id="bankCity"><option value="">All cities</option></select></div>
+        <div class="field"><label for="bankGroup">Blood group</label><select id="bankGroup"><option value="">All groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+        <div class="field"><label for="component">Component</label><select id="component"><option value="">Whole blood</option><option>Whole blood</option><option>Platelets</option><option>Plasma</option><option>RBC</option></select></div>
+        <div class="field"><label for="openOnly">Status</label><select id="openOnly"><option value="">Any status</option><option value="open">Open now</option><option value="24">24×7</option></select></div>
+        <button class="btn" id="toggleView" type="button">Map view</button>
+      </div></div>
+      <div id="bankMap" class="map-view" hidden>
+        <span class="map-road" style="width:72%;left:-5%;top:28%;transform:rotate(18deg)"></span>
+        <span class="map-road" style="width:68%;left:22%;top:-4%;transform:rotate(74deg)"></span>
+        <span class="map-road" style="width:75%;left:12%;bottom:16%;transform:rotate(-12deg)"></span>
+      </div>
+      <div class="results-toolbar"><strong id="bankCount">0 banks</strong><span class="muted">Stock is fictional and not for real use</span></div>
+      <div class="results-grid" id="bankList"></div>
+    </div></section>
+  </main>
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="drawer" id="bankDrawer" aria-label="Blood bank details"></aside>
+  <script src="js/data.js"></script><script src="js/app.js"></script><script src="js/animations.js"></script>
+  <script>
+  window.addEventListener("DOMContentLoaded",()=>{
+    LifeLinkAnimations.initReveal();LifeLink.initRippleAndMagnetic();
+    const city=document.getElementById("bankCity"),group=document.getElementById("bankGroup"),open=document.getElementById("openOnly"),component=document.getElementById("component");
+    [...new Set(LifeLinkData.banks.map(b=>b.city))].sort().forEach(c=>city.add(new Option(c,c)));
+    let mapMode=false;
+    function stockBars(b){
+      return LifeLinkData.groups.map(g=>{
+        const level=b.stock[g],cls=level==="Available"?"":level==="Low"?"low":level==="Critical"?"critical":"out";
+        const width=level==="Available"?"82%":level==="Low"?"55%":level==="Critical"?"28%":"0";
+        return `<div style="margin:9px 0"><div style="display:flex;justify-content:space-between;font-size:.78rem"><strong>${g}</strong><span>${level}</span></div><div class="stock-bar ${cls}"><span data-width="${width}"></span></div></div>`;
+      }).join("");
+    }
+    function openDrawer(b){
+      const drawer=document.getElementById("bankDrawer"),overlay=document.getElementById("drawerOverlay");
+      drawer.innerHTML=`<div class="modal-header"><div><span class="eyebrow">${b.city}</span><h2 style="font-size:2rem;margin-top:8px">${b.name}</h2></div><button class="icon-btn" id="drawerClose" aria-label="Close">×</button></div><p class="muted">${b.address}</p><div class="bank-meta"><span class="open-badge">${b.open?"Open now":"Closed"}</span><span>${b.hours24?"24×7":"Scheduled hours"}</span></div><h3 style="margin-top:24px">Blood stock</h3>${stockBars(b)}<div class="action-row"><a class="btn btn-small" href="tel:${b.phone.replace(/\s/g,"")}">Call ${b.phone}</a><a class="btn btn-small btn-teal" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.name+" "+b.address)}" target="_blank" rel="noopener">Directions</a></div>`;
+      drawer.classList.add("open");overlay.classList.add("open");document.body.classList.add("modal-open");
+      document.getElementById("drawerClose").onclick=closeDrawer;
+      drawer.querySelectorAll(".stock-bar span").forEach(s=>requestAnimationFrame(()=>s.style.width=s.dataset.width));
+    }
+    function closeDrawer(){document.getElementById("bankDrawer").classList.remove("open");document.getElementById("drawerOverlay").classList.remove("open");document.body.classList.remove("modal-open");}
+    document.getElementById("drawerOverlay").addEventListener("click",closeDrawer);
+    function render(){
+      let banks=LifeLinkData.banks.filter(b=>(!city.value||b.city===city.value)&&(!open.value||(open.value==="open"?b.open:b.hours24))&&(!group.value||b.stock[group.value]!=="Out of stock"));
+      document.getElementById("bankCount").textContent=`${banks.length} blood bank${banks.length===1?"":"s"}`;
+      document.getElementById("bankList").hidden=mapMode;
+      document.getElementById("bankMap").hidden=!mapMode;
+      document.getElementById("bankList").innerHTML=banks.map(b=>`<article class="card bank-card reveal"><div style="display:flex;justify-content:space-between;gap:8px"><div><span class="eyebrow">${b.city}</span><h3 style="margin-top:10px">${b.name}</h3></div><span class="open-badge">${b.open?"Open":"Closed"}</span></div><p class="muted">${b.address}</p>${stockBars(b)}<div class="action-row"><button class="btn btn-small bank-details" type="button" data-id="${b.id}">View details</button><a class="btn btn-small btn-secondary" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.name+" "+b.address)}" target="_blank" rel="noopener">Directions</a></div></article>`).join("");
+      document.querySelectorAll(".bank-details").forEach(btn=>btn.addEventListener("click",()=>openDrawer(banks.find(b=>b.id===btn.dataset.id))));
+      document.querySelectorAll(".stock-bar span").forEach(s=>requestAnimationFrame(()=>s.style.width=s.dataset.width));
+      const map=document.getElementById("bankMap");
+      map.querySelectorAll(".map-pin").forEach(p=>p.remove());
+      banks.forEach(b=>{
+        const pin=document.createElement("button");pin.type="button";pin.className="map-pin";pin.style.left=b.x+"%";pin.style.top=b.y+"%";pin.setAttribute("aria-label",b.name);
+        pin.addEventListener("click",()=>openDrawer(b));map.append(pin);
+      });
+      LifeLinkAnimations.initReveal();
+    }
+    [city,group,open,component].forEach(el=>el.addEventListener("change",render));
+    document.getElementById("toggleView").addEventListener("click",e=>{mapMode=!mapMode;e.target.textContent=mapMode?"List view":"Map view";render();});
+    render();
+  });
+  </script>
+</body>
+</html>
