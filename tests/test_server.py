@@ -79,6 +79,5 @@ class DonorRegistryTests(unittest.TestCase):
                 self.database_path,
             )
 
-
 if __name__ == "__main__":
     unittest.main()

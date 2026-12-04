@@ -1,102 +1,9 @@
 (function () {
   "use strict";
 
-  const accountStorageKey="lifelink_local_accounts";
-  const legacyAccountStorageKey="lifelink_local_account";
-  const sessionStorageKey="lifelink_local_session";
   const donorStorageKey="lifelink_registered_donors";
   const legacyDonorStorageKey="lifelink_new_donor";
   const maxLocalProfiles=15;
-
-  function getAccounts(){
-    const saved=localStorage.getItem(accountStorageKey);
-    if(saved!==null){
-      const accounts=JSON.parse(saved);
-      if(!Array.isArray(accounts))throw new Error("Saved local accounts are invalid.");
-      return accounts;
-    }
-    const legacy=localStorage.getItem(legacyAccountStorageKey);
-    if(!legacy)return [];
-    const account=JSON.parse(legacy);
-    if(!account||typeof account.email!=="string")throw new Error("Saved local account data is invalid.");
-    localStorage.setItem(accountStorageKey,JSON.stringify([account]));
-    localStorage.removeItem(legacyAccountStorageKey);
-    return [account];
-  }
-
-  function saveAccounts(accounts){
-    if(accounts.length>maxLocalProfiles)throw new Error(`This browser supports up to ${maxLocalProfiles} local profiles.`);
-    localStorage.setItem(accountStorageKey,JSON.stringify(accounts));
-  }
-
-  function findAccount(email){
-    const normalized=String(email||"").trim().toLowerCase();
-    return getAccounts().find(account=>String(account.email||"").toLowerCase()===normalized)||null;
-  }
-
-  function createAccount(account){
-    const accounts=getAccounts();
-    if(accounts.some(saved=>String(saved.email||"").toLowerCase()===account.email.toLowerCase())){
-      throw new Error("A local account already uses this email. Switch to sign in.");
-    }
-    if(accounts.length>=maxLocalProfiles){
-      throw new Error(`You can save up to ${maxLocalProfiles} profiles in this browser. Sign in to an existing profile.`);
-    }
-    accounts.push(account);
-    saveAccounts(accounts);
-  }
-
-  function updateAccount(account){
-    const accounts=getAccounts();
-    const index=accounts.findIndex(saved=>String(saved.email||"").toLowerCase()===account.email.toLowerCase());
-    if(index<0)throw new Error("The local account could not be found.");
-    accounts[index]=account;
-    saveAccounts(accounts);
-  }
-
-  function getSession(){
-    const saved=sessionStorage.getItem(sessionStorageKey)||localStorage.getItem(sessionStorageKey);
-    return JSON.parse(saved||"null");
-  }
-
-  function getCurrentAccount(){
-    const session=getSession();
-    if(session&&session.guest){
-      const profile=session.profile&&typeof session.profile==="object"?session.profile:{};
-      return {
-        name:typeof profile.name==="string"&&profile.name.trim()?profile.name:"Guest visitor",
-        email:typeof profile.email==="string"?profile.email:"",
-        mobile:typeof profile.mobile==="string"?profile.mobile:"",
-        isGuest:true
-      };
-    }
-    return session&&session.email?findAccount(session.email):null;
-  }
-
-  function startSession(email){
-    sessionStorage.removeItem(sessionStorageKey);
-    localStorage.setItem(sessionStorageKey,JSON.stringify({email:String(email).toLowerCase(),signedInAt:new Date().toISOString()}));
-  }
-
-  function startGuestSession(profile){
-    localStorage.removeItem(sessionStorageKey);
-    sessionStorage.setItem(sessionStorageKey,JSON.stringify({
-      guest:true,
-      profile:{
-        name:String(profile.name||"").trim(),
-        email:String(profile.email||"").trim(),
-        mobile:String(profile.mobile||"").trim()
-      },
-      signedInAt:new Date().toISOString()
-    }));
-  }
-
-  function isAuthenticated(){
-    const session=getSession();
-    if(session&&session.guest)return Boolean(session.signedInAt);
-    const account=getCurrentAccount();
-    return Boolean(account&&typeof account.name==="string"&&account.name.trim()&&session&&session.signedInAt);
-  }
 
   function getDonorProfiles(){
     const saved=localStorage.getItem(donorStorageKey);
@@ -132,8 +39,7 @@
   }
 
   window.LifeLinkAuth={
-    maxLocalProfiles,getAccounts,findAccount,createAccount,updateAccount,getCurrentAccount,
-    startSession,startGuestSession,isAuthenticated,getDonorProfiles,findDonorProfileByPhone,saveDonorProfile
+    maxLocalProfiles,getDonorProfiles,findDonorProfileByPhone,saveDonorProfile
   };
 
   const pages = {
@@ -142,21 +48,22 @@
     "dashboard.html":"Dashboard","guide.html":"Guide","login.html":"Login"
   };
   const fileName = location.pathname.split("/").pop() || "index.html";
+  const siteSessionKey="lifelink_site_access";
+  let siteSession=null;
+  try{
+    siteSession=JSON.parse(sessionStorage.getItem(siteSessionKey)||"null");
+  }catch{
+    siteSession=null;
+  }
   if(fileName!=="login.html"){
-    let authenticated=false;
-    try{
-      authenticated=window.LifeLinkAuth.isAuthenticated();
-    }catch{
-      authenticated=false;
-    }
-    if(!authenticated){
-      document.documentElement.style.visibility="hidden";
+    if(!siteSession||siteSession.authorized!==true||!siteSession.account){
       const basePath=new URL(".",location.href).pathname;
       const requestedPath=location.pathname.startsWith(basePath)?location.pathname.slice(basePath.length):"";
       const requestedUrl=requestedPath+location.search+location.hash;
       location.replace("login.html?next="+encodeURIComponent(requestedUrl||"index.html"));
       return;
     }
+    window.LifeLinkAccount=siteSession.account;
   }
 
   const icon = (name) => {
@@ -208,12 +115,16 @@
     }
   };
   const originalText=new WeakMap(),originalAttributes=new WeakMap();
+  const donorEligibilityTranslations={
+    te:{"Complete the form to check eligibility.":"అర్హతను తనిఖీ చేయడానికి ఫారమ్‌ను పూర్తి చేయండి."},
+    hi:{"Complete the form to check eligibility.":"पात्रता जांचने के लिए फ़ॉर्म पूरा करें।"}
+  };
   let activeLanguage="en";
 
   function applyLanguage(language=activeLanguage){
     activeLanguage=translations[language]?language:"en";
     document.documentElement.lang=activeLanguage;
-    const dictionary=translations[activeLanguage]||{};
+    const dictionary={...(translations[activeLanguage]||{}),...(donorEligibilityTranslations[activeLanguage]||{})};
     document.querySelectorAll("[data-reveal-headline]").forEach(element=>{
       if(!element.dataset.i18nOriginal)element.dataset.i18nOriginal=element.textContent.trim();
       const original=element.dataset.i18nOriginal;
@@ -288,7 +199,7 @@
           <div><h3>Community</h3><a href="become-donor.html">Become a donor</a><a href="dashboard.html">Dashboard</a><a href="guide.html">Safety guide</a><a href="login.html">Login</a></div>
           <div><h3>Emergency</h3><a href="tel:108">Call 108</a><a href="tel:112">Call 112</a><a href="guide.html#emergency">Emergency steps</a></div>
         </div>
-        <div class="footer-bottom"><span>© 2026 NARY LifeLink. Demo data — not real people or real availability.</span><span>Not a substitute for medical advice. Verify all blood requirements with a licensed hospital.</span></div>
+        <div class="footer-bottom"><span>© 2026 NARY LifeLink. Donor details and availability are subject to confirmation.</span><span>Not a substitute for medical advice. Verify all blood requirements with a licensed hospital.</span></div>
       </div>`;
     document.body.append(footer);
 

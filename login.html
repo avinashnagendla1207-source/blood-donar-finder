@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Create or access a local NARY LifeLink demo account.">
+  <meta name="description" content="Sign in to NARY LifeLink.">
   <title>Login — NARY LifeLink</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23D90429' d='M32 4S13 27 13 42a19 19 0 0038 0C51 27 32 4 32 4z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,26 +17,26 @@
     <section class="auth-section">
       <div class="container">
         <div class="card auth-card">
-          <span class="eyebrow">NARY LifeLink account</span>
-          <h1 id="authTitle">Create your account</h1>
-          <p class="auth-note" id="accountCapacity" aria-live="polite"></p>
-          <p class="auth-note" id="guestAccessNote" hidden>If your sign-in details do not match, a correct CAPTCHA continues in guest mode. Guest mode cannot access a saved profile.</p>
+          <span class="eyebrow">NARY LifeLink access</span>
+          <h1 id="authTitle">Sign in</h1>
+          <div class="auth-credentials" aria-label="Provided site credentials">
+            <strong>Use these access details</strong>
+            <p>Email: <code>visitor@lifelink.test</code></p>
+            <p>Mobile: <code>9000012345</code></p>
+            <p>Password: <code>LifeLink@123</code></p>
+          </div>
           <form class="auth-form" id="authForm">
             <div class="field">
-              <label for="name">Full name</label>
-              <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required>
-            </div>
-            <div class="field">
               <label for="email">Email address</label>
-              <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+              <input id="email" name="email" type="email" autocomplete="username" maxlength="254" required>
             </div>
             <div class="field">
               <label for="mobile">Mobile number</label>
               <input id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel" pattern="[0-9]{10}" maxlength="10" title="Enter a 10-digit mobile number" required>
             </div>
             <div class="field">
-              <label for="password">Password (at least 8 characters)</label>
-              <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
             </div>
             <div>
               <label class="auth-terms" for="agreeTerms">
@@ -45,9 +45,8 @@
               </label>
               <details class="terms-details">
                 <summary>Read terms and conditions</summary>
-                <p>This is a demonstration account stored only in this browser on this device. It is not connected to a server, does not verify your identity or mobile number, and does not provide secure production authentication.</p>
-                <p>Do not use a real password or enter sensitive information. The password is stored as a derived hash, but browser-stored data can still be accessed by someone with access to this device or browser profile.</p>
-                <p>Any donor, availability, or contact information elsewhere in this demo is fictional and must not be used for real medical decisions. Confirm all blood requirements with a licensed hospital or blood bank.</p>
+                <p>This site uses one fixed access profile. Your entries are checked in this browser; the password is not sent to a server or saved. The signed-in profile stays in this browser tab.</p>
+                <p>This profile does not identify a real person. Donor availability and contact information must be confirmed with a licensed hospital or blood bank.</p>
               </details>
             </div>
             <div class="captcha-row">
@@ -61,14 +60,10 @@
               <label for="captchaAnswer">CAPTCHA answer</label>
               <input id="captchaAnswer" name="captchaAnswer" type="text" inputmode="numeric" autocomplete="off" required>
             </div>
-            <p class="auth-note">This simple local CAPTCHA is for the demo only and does not protect against automated abuse.</p>
+            <p class="auth-note">Complete this check to continue.</p>
             <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
-            <button class="btn btn-block" id="submitAuth" type="submit">Create local account</button>
+            <button class="btn btn-block" id="submitAuth" type="submit">Sign in</button>
           </form>
-          <p class="muted" style="text-align:center;margin-top:18px">
-            <span id="authTogglePrompt">Already have an account?</span>
-            <button class="auth-toggle" id="authToggle" type="button">Sign in</button>
-          </p>
         </div>
       </div>
     </section>

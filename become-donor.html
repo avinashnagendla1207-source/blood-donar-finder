@@ -30,11 +30,12 @@
           <label class="range-wrap"><input type="checkbox" name="healthy" style="width:auto" checked> Feeling well today</label>
           <label class="range-wrap"><input type="checkbox" name="infection" style="width:auto"> No recent infection</label>
           <label class="range-wrap"><input type="checkbox" name="medication" style="width:auto"> No disqualifying medication</label>
+          <label class="range-wrap"><input type="checkbox" name="whatsappConsent" style="width:auto"> I agree to receive blood-request messages by WhatsApp.</label>
         </div>
         <button class="btn btn-block" style="margin-top:18px" type="submit">Register & create card</button>
       </form>
       <aside>
-        <div class="eligibility-card" id="eligibilityCard"><h3>Eligibility preview</h3><p id="eligibilityVerdict" class="muted">Complete the form to check common demo criteria.</p><ul class="eligibility-reasons" id="eligibilityReasons"></ul></div>
+        <div class="eligibility-card" id="eligibilityCard"><h3>Eligibility preview</h3><p id="eligibilityVerdict" class="muted">Complete the form to check eligibility.</p><ul class="eligibility-reasons" id="eligibilityReasons"></ul></div>
         <div id="donorCard"></div>
       </aside>
     </div></section>
@@ -61,7 +62,7 @@
       e.preventDefault();
       if(!LifeLinkForms.required(form)){LifeLink.toast("Please complete the required fields.","error");return;}
       if(!LifeLinkForms.phone(form.elements.phone.value)){LifeLink.toast("Enter a 10-digit demo phone number.","error");return;}
-      const data={id:"DL-NEW-"+Date.now().toString().slice(-5),name:form.elements.name.value,age:Number(form.elements.age.value),weight:Number(form.elements.weight.value),bloodGroup:form.elements.bloodGroup.value,city:form.elements.city.value,area:"Community donor",phone:form.elements.phone.value,status:form.elements.availability.value,lastDonationDate:form.elements.lastDonationDate.value,lastDonated:form.elements.lastDonationDate.value||new Date().toISOString().slice(0,10),verified:false,donations:0,distance:"0.0"};
+      const data={id:"DL-NEW-"+Date.now().toString().slice(-5),name:form.elements.name.value,age:Number(form.elements.age.value),weight:Number(form.elements.weight.value),bloodGroup:form.elements.bloodGroup.value,city:form.elements.city.value,area:"Community donor",phone:form.elements.phone.value,status:form.elements.availability.value,lastDonationDate:form.elements.lastDonationDate.value,lastDonated:form.elements.lastDonationDate.value||new Date().toISOString().slice(0,10),whatsappConsent:form.elements.whatsappConsent.checked,verified:false,donations:0,distance:"0.0"};
       try{
         LifeLinkAuth.saveDonorProfile(data);
       }catch(error){

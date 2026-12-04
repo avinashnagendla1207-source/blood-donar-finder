@@ -49,13 +49,13 @@
   <script>
   window.addEventListener("DOMContentLoaded",()=>{
     LifeLink.initRippleAndMagnetic();
-    const account=LifeLinkAuth.getCurrentAccount();
-    const matchingDonor=account&&!account.isGuest?LifeLinkAuth.findDonorProfileByPhone(account.mobile):null;
+    const account=window.LifeLinkAccount;
+    const matchingDonor=account?LifeLinkAuth.findDonorProfileByPhone(account.mobile):null;
 
-    document.getElementById("profileName").textContent=account&&account.name||"Name not provided";
-    document.getElementById("profileMeta").textContent=account&&account.isGuest
-      ?[account.email,account.mobile,"Guest details • not verified"].filter(Boolean).join(" • ")
-      :account?`${account.email} • ${account.mobile}`:"No signed-in profile";
+    document.getElementById("profileName").textContent=account&&account.name||"Account details unavailable";
+    document.getElementById("profileMeta").textContent=account
+      ?`${account.email} • ${account.mobile}`
+      :"Unable to load account details. Please sign in again.";
 
     const status=document.getElementById("donorStatus");
     const details=document.getElementById("donorDetails");
