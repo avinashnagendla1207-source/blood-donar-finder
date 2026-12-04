@@ -18,7 +18,6 @@
 <body>
   <main>
     <section class="hero">
-      <canvas id="particleCanvas" aria-hidden="true"></canvas>
       <div class="container hero-grid">
         <div class="hero-copy">
           <span class="eyebrow">Emergency blood network</span>
@@ -34,10 +33,6 @@
             <div class="avatar-stack" aria-hidden="true"><span>AR</span><span>SK</span><span>VM</span><span>+</span></div>
             <span>Trusted by communities across 12 Indian cities</span>
           </div>
-        </div>
-        <div class="hero-visual" data-parallax>
-          <div class="blood-drop-3d" aria-label="Animated blood drop"></div>
-          <svg class="ecg" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 66h95l18-2 10-28 12 68 15-38h38l12-2 18-20 14 54 18-32h260"/></svg>
         </div>
       </div>
     </section>
@@ -77,7 +72,9 @@
     <section class="section">
       <div class="container">
         <div class="section-heading reveal"><span class="eyebrow">Available now</span><h2>Featured donors ready to respond</h2></div>
-        <div class="carousel-wrap"><div class="carousel-track" id="featuredDonors"></div></div>
+        <div class="carousel-wrap" tabindex="0" role="region" aria-label="Featured donors; scroll horizontally">
+          <div class="carousel-track" id="featuredDonors"></div>
+        </div>
         <div class="carousel-controls"><button class="icon-btn glass" id="carouselPrev" aria-label="Previous donors">←</button><button class="icon-btn glass" id="carouselNext" aria-label="Next donors">→</button></div>
       </div>
     </section>
@@ -139,10 +136,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       LifeLinkAnimations.initHeadline();
       LifeLinkAnimations.initCounters();
-      LifeLinkAnimations.initTilt();
-      LifeLinkAnimations.initParticles();
       LifeLinkAnimations.initCursor();
-      LifeLinkAnimations.initParallax();
       LifeLink.initRippleAndMagnetic();
       LifeLink.initAccordions();
 
@@ -162,19 +156,46 @@
         .filter(donor => donor.status === "Available now")
         .slice(0, 10);
       const donorTrack = document.getElementById("featuredDonors");
-      donorTrack.innerHTML = availableDonors.map(donor => `<article class="card donor-card"><div class="donor-top"><div class="donor-avatar">${donor.name.split(" ").map(initial => initial[0]).join("")}</div><div><h3>${LifeLink.escapeHTML(donor.name)}</h3><span class="verified">${donor.verified ? "● Verified" : ""}</span></div><span class="blood-badge" style="margin-left:auto">${donor.bloodGroup}</span></div><span class="status"><i class="status-dot"></i>${donor.status}</span><p class="muted">${donor.city} • ${donor.distance} km</p><a class="btn btn-small btn-block" href="find-donor.html">View donor</a></article>`).join("");
+      donorTrack.innerHTML = availableDonors.map(donor => {
+        const initials = donor.name.split(" ").map(initial => initial[0]).join("");
+        const donorSearch = new URLSearchParams({ group: donor.bloodGroup });
+        return `<article class="card donor-card donor-card-wireframe">
+          <div class="card-header">
+            <div class="blood-badge">${donor.bloodGroup}</div>
+            <div class="donor-details">
+              <span class="donor-initials">${initials}</span>
+              <div class="donor-name-row"><h3 class="donor-name">${LifeLink.escapeHTML(donor.name)}</h3>${donor.verified ? '<span class="verified-icon" title="Verified">✓</span>' : ""}</div>
+              ${donor.verified ? '<div class="verified-subtext"><span class="mini-dot"></span> Verified</div>' : ""}
+            </div>
+          </div>
+          <div class="card-status"><span class="pulse-green-dot"></span><span class="status-text">${donor.status}</span></div>
+          <div class="card-location">${donor.city} • ${donor.distance} km</div>
+          <a class="btn-wireframe" href="find-donor.html?${donorSearch.toString()}">View donor</a>
+        </article>`;
+      }).join("");
 
-      let carouselIndex = 0;
-      function moveCarousel(direction) {
-        carouselIndex = Math.max(
-          0,
-          Math.min(availableDonors.length - 3, carouselIndex + direction)
-        );
-        donorTrack.style.transform = `translateX(-${carouselIndex * 276}px)`;
+      const carouselWrap = donorTrack.parentElement;
+      const carouselPrev = document.getElementById("carouselPrev");
+      const carouselNext = document.getElementById("carouselNext");
+      function updateCarouselControls() {
+        const maxScroll = carouselWrap.scrollWidth - carouselWrap.clientWidth;
+        carouselPrev.disabled = carouselWrap.scrollLeft <= 1;
+        carouselNext.disabled = carouselWrap.scrollLeft >= maxScroll - 1;
       }
 
-      document.getElementById("carouselPrev").addEventListener("click", () => moveCarousel(-1));
-      document.getElementById("carouselNext").addEventListener("click", () => moveCarousel(1));
+      function moveCarousel(direction) {
+        const firstCard = donorTrack.firstElementChild;
+        if (!firstCard) return;
+        const gap = parseFloat(getComputedStyle(donorTrack).gap) || 16;
+        const cardStep = firstCard.getBoundingClientRect().width + gap;
+        carouselWrap.scrollBy({ left: direction * cardStep, behavior: "smooth" });
+      }
+
+      carouselPrev.addEventListener("click", () => moveCarousel(-1));
+      carouselNext.addEventListener("click", () => moveCarousel(1));
+      carouselWrap.addEventListener("scroll", updateCarouselControls, { passive: true });
+      window.addEventListener("resize", updateCarouselControls);
+      updateCarouselControls();
 
       const compatibilityTiles = document.getElementById("compatibilityTiles");
       const compatibilityResult = document.getElementById("compatibilityResult");

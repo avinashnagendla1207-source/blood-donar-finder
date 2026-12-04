@@ -2,10 +2,10 @@
   "use strict";
 
   const groups = ["A+","A-","B+","B-","AB+","AB-","O+","O-"];
-  const cities = ["Rajahmundry","Visakhapatnam","Vijayawada","Hyderabad","Chennai","Bengaluru","Kurnool","Guntur","Nellore","Tirupati","Warangal","Mumbai"];
+  const cities = ["Rajahmundry","Visakhapatnam","Vijayawada","Hyderabad","Chennai","Bengaluru","Kurnool","Guntur","Nellore","Tirupati","Warangal","Mumbai","Kadapa"];
   const areas = ["Gandhi Nagar","Downtown","Madhapur","Kukatpally","Banjara Hills","T Nagar","Indiranagar","MG Road","Labbipet","Bhimavaram","Fort Road","Lake View"];
-  const firstNames = ["Arjun","Sravya","Vikram","Meghana","Karthik","Ananya","Rahul","Divya","Siddharth","Keerthi","Manoj","Nikhila","Pranav","Harika","Rohan","Aishwarya","Sai","Lakshmi","Akash","Pavani","Teja","Bhavya","Naveen","Swathi"];
-  const lastNames = ["Reddy","Sharma","Kumar","Naidu","Iyer","Gupta","Rao","Varma","Patel","Das","Mohan","Krishna"];
+  const firstNames = ["Avina","Ramesh","M. Siddhar","Vishnu","Jshwant","Aravindh","Akram","Hashwanth","Kumar","Sharath","Ram","Charn","Teja","Chaitanya","Venkata","Rahul","Shanmukh","Prudhvi","Narasimha","Siddartha","Guru","Sharan","Gouse","Anirudh","Sasi","Kiran","Naga","Prasad","Dinesh","Navadeep","Charak","Karthik","Lucky","Lakshmi","Patji"];
+  const lastNames = ["Sreddy","Satyam","Reddy"];
 
   const compatibility = {
     "A+": { donate:["A+","AB+"], receive:["A+","A-","O+","O-"] },
@@ -20,7 +20,8 @@
 
   const donors = [];
   for (let i = 1; i <= 72; i++) {
-    const group = groups[(i * 3 + Math.floor(i / 5)) % groups.length];
+    const nameIndex = i - 1;
+    const group = groups[(i * 3) % groups.length];
     const cityIndex = i % cities.length;
     const city = cities[cityIndex];
     const statusCycle = i % 9;
@@ -30,7 +31,7 @@
     date.setDate(date.getDate() - daysAgo);
     donors.push({
       id:"DL-"+String(i).padStart(4,"0"),
-      name:firstNames[i % firstNames.length]+" "+lastNames[(i*5)%lastNames.length],
+      name:firstNames[nameIndex % firstNames.length]+" "+lastNames[Math.floor(nameIndex / firstNames.length)],
       bloodGroup:group,
       city,
       area:areas[(i*7)%areas.length],
@@ -123,10 +124,17 @@
   }
 
   function filterDonors(filters={}) {
-    let result=donors.slice();
+    const savedProfiles=JSON.parse(localStorage.getItem("lifelink_registered_donors")||"null");
+    const legacyProfile=JSON.parse(localStorage.getItem("lifelink_new_donor")||"null");
+    const saved=Array.isArray(savedProfiles)?savedProfiles:(legacyProfile?[legacyProfile]:[]);
+    let result=donors.concat(saved);
     if (filters.bloodGroup) {
-      const compatible=getCompatibleGroups(filters.bloodGroup,"receive");
-      result=result.filter(d => compatible.includes(d.bloodGroup));
+      if (filters.exactBloodGroup) {
+        result=result.filter(d => d.bloodGroup===filters.bloodGroup);
+      } else {
+        const compatible=getCompatibleGroups(filters.bloodGroup,"receive");
+        result=result.filter(d => compatible.includes(d.bloodGroup));
+      }
     }
     if (filters.city) result=result.filter(d=>d.city.toLowerCase().includes(filters.city.toLowerCase()));
     if (filters.area) result=result.filter(d=>d.area.toLowerCase().includes(filters.area.toLowerCase()));
@@ -141,8 +149,6 @@
     if (filters.sort==="nearest") result.sort((a,b)=>Number(a.distance)-Number(b.distance));
     if (filters.sort==="recent") result.sort((a,b)=>new Date(b.lastDonated)-new Date(a.lastDonated));
     if (filters.sort==="donations") result.sort((a,b)=>b.donations-a.donations);
-    const saved=JSON.parse(localStorage.getItem("lifelink_new_donor")||"null");
-    if (saved) result.unshift(saved);
     return result;
   }
 

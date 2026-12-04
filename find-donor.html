@@ -44,27 +44,46 @@
     function render(){
       const group=groupEl.value;
       const filters={bloodGroup:group,city:cityEl.value,availability:document.getElementById("availability").value,gender:document.getElementById("gender").value,maxDistance:document.getElementById("distance").value,sort:document.getElementById("sort").value,query:document.getElementById("liveSearch").value};
-      let results=LifeLinkData.filterDonors(filters);
+      let results=LifeLinkData.filterDonors({...filters,exactBloodGroup:Boolean(group)});
       const notice=document.getElementById("compatibilityNotice");
       if(group){
-        const compatible=LifeLinkData.getCompatibleGroups(group,"receive");
-        notice.innerHTML=`<strong>${group} compatibility:</strong> This search includes donor groups ${compatible.join(", ")} that can supply red blood cells. A hospital must confirm crossmatch and component suitability.`;
-      }else notice.textContent="Choose a blood group to see compatible donor groups.";
-      document.getElementById("resultCount").textContent=`${results.length} compatible match${results.length===1?"":"es"}`;
+        notice.innerHTML=`<strong>Showing ${group} donors only.</strong> A hospital must confirm crossmatch and component suitability.`;
+      }else notice.textContent="Choose a blood group to show donors with that exact blood group.";
+      document.getElementById("resultCount").textContent=`${results.length} donor match${results.length===1?"":"es"}`;
       const pages=Math.max(1,Math.ceil(results.length/perPage));page=Math.min(page,pages);
       const slice=results.slice((page-1)*perPage,page*perPage);
       const grid=document.getElementById("donorResults");grid.className="results-grid"+(listView?" list-view":"");
       grid.innerHTML=slice.length?slice.map(d=>{
         const eligible=LifeLinkData.calculateEligibility(d);
-        return `<article class="card result-card ${listView?"list-layout":""}">
-          <div><div class="donor-top"><div class="donor-avatar">${d.name.split(" ").map(n=>n[0]).join("")}</div><div><h3>${LifeLink.escapeHTML(d.name)} ${d.verified?' <span class="verified">● Verified</span>':""}</h3><span class="muted">${d.city} • ${d.area}</span></div><span class="blood-badge" style="margin-left:auto">${d.bloodGroup}</span></div>
-          <p class="muted">${d.distance} km • Last donated ${d.lastDonated}</p><span class="status ${d.status==="This week"?"amber":d.status==="Unavailable"?"grey":""}"><i class="status-dot"></i>${d.status}</span><p class="muted" style="font-size:.78rem">${eligible.eligible?"Potentially eligible":"Eligibility review needed"}</p></div>
-          <div><div class="mask-phone" data-phone="${d.phone}" aria-label="Masked phone number">${d.phone.replace(/\d(?=\d{4})/g,"•")}</div><button class="btn btn-small btn-secondary reveal-contact" type="button">Reveal contact</button><div class="action-row"><a class="btn btn-small" href="tel:${d.phone.replace(/\s/g,"")}">Call</a><a class="btn btn-small btn-teal" href="https://wa.me/91${d.phone.replace(/[^0-9]/g,"")}" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn-small btn-secondary" href="request-blood.html?donor=${d.id}">Request</a></div></div></article>`;
+        const initials=d.name.split(" ").map(n=>n[0]).join("");
+        const statusClass=d.status==="This week"?"amber":d.status==="Unavailable"?"grey":"";
+        const phone=d.phone.replace(/\s/g,"");
+        return `<article class="card result-card donor-card-wireframe ${listView?"list-layout":""}">
+          <div class="card-header">
+            <div class="blood-badge">${d.bloodGroup}</div>
+            <div class="donor-details">
+              <span class="donor-initials">${LifeLink.escapeHTML(initials)}</span>
+              <div class="donor-name-row"><h3 class="donor-name">${LifeLink.escapeHTML(d.name)}</h3>${d.verified?'<span class="verified-icon" title="Verified">✓</span>':""}</div>
+              ${d.verified?'<div class="verified-subtext"><span class="mini-dot"></span> Verified</div>':""}
+            </div>
+          </div>
+          <div class="card-status ${statusClass}"><span class="pulse-green-dot"></span><span class="status-text">${d.status}</span></div>
+          <div class="card-location">${LifeLink.escapeHTML(d.city)} • ${d.distance} km</div>
+          <div class="eligibility-text">${eligible.eligible?"Potentially eligible":"Eligibility review needed"}</div>
+          <div class="donor-actions">
+            <button class="btn-wireframe reveal-contact" type="button" data-phone="${d.phone}">Reveal contact</button>
+            <div class="donor-action-links">
+              <a class="donor-action-link" href="tel:${phone}">Call</a>
+              <a class="donor-action-link" href="https://wa.me/91${d.phone.replace(/[^0-9]/g,"")}" target="_blank" rel="noopener">WhatsApp</a>
+              <a class="donor-action-link" href="request-blood.html?donor=${d.id}">Request</a>
+            </div>
+          </div>
+        </article>`;
       }).join(""):`<div class="empty-state"><h3>No donors match these filters</h3><p class="muted">Try a wider distance or a nearby city.</p></div>`;
       document.querySelectorAll(".reveal-contact").forEach(btn=>btn.addEventListener("click",()=>{
         if(!confirm("Demo consent notice: Only reveal fictional contact details for this demonstration. Continue?"))return;
-        const phone=btn.previousElementSibling;phone.classList.remove("mask-phone");phone.textContent=phone.dataset.phone;
-        btn.remove();
+        btn.textContent=btn.dataset.phone;
+        btn.disabled=true;
       }));
       document.getElementById("pagination").innerHTML=Array.from({length:Math.min(pages,7)},(_,i)=>i+1).map(n=>`<button class="page-btn ${n===page?"active":""}" data-page="${n}">${n}</button>`).join("");
       document.querySelectorAll(".page-btn").forEach(b=>b.addEventListener("click",()=>{page=Number(b.dataset.page);render();}));

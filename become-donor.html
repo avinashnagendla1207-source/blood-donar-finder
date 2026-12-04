@@ -61,8 +61,13 @@
       e.preventDefault();
       if(!LifeLinkForms.required(form)){LifeLink.toast("Please complete the required fields.","error");return;}
       if(!LifeLinkForms.phone(form.elements.phone.value)){LifeLink.toast("Enter a 10-digit demo phone number.","error");return;}
-      const data={id:"DL-NEW-"+Date.now().toString().slice(-5),name:form.elements.name.value,age:Number(form.elements.age.value),weight:Number(form.elements.weight.value),bloodGroup:form.elements.bloodGroup.value,city:form.elements.city.value,area:"Community donor",phone:form.elements.phone.value,status:form.elements.availability.value,lastDonated:form.elements.lastDonationDate.value||new Date().toISOString().slice(0,10),verified:false,donations:0,distance:"0.0"};
-      localStorage.setItem("lifelink_new_donor",JSON.stringify(data));
+      const data={id:"DL-NEW-"+Date.now().toString().slice(-5),name:form.elements.name.value,age:Number(form.elements.age.value),weight:Number(form.elements.weight.value),bloodGroup:form.elements.bloodGroup.value,city:form.elements.city.value,area:"Community donor",phone:form.elements.phone.value,status:form.elements.availability.value,lastDonationDate:form.elements.lastDonationDate.value,lastDonated:form.elements.lastDonationDate.value||new Date().toISOString().slice(0,10),verified:false,donations:0,distance:"0.0"};
+      try{
+        LifeLinkAuth.saveDonorProfile(data);
+      }catch(error){
+        LifeLink.toast(error.message||"Unable to save this donor profile locally.","error");
+        return;
+      }
       const result=LifeLinkData.calculateEligibility({...data,lastDonationDate:data.lastDonated,healthChecklist:{healthy:form.elements.healthy.checked,infection:form.elements.infection.checked,medication:form.elements.medication.checked}});
       card.className="eligibility-card "+(result.eligible?"eligible":"ineligible");verdict.textContent=result.eligible?"Potentially eligible":"Needs review";reasons.innerHTML=result.reasons.map(r=>`<li>${r}</li>`).join("");
       const cardEl=document.getElementById("donorCard");
